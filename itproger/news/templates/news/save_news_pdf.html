@@ -1,0 +1,25 @@
+
+        <h1>Ваши новости</h1>
+    </div>
+        <div class="center-content">
+            {% for el in news%}
+                {%for key,value in el.items%}
+                    {%if key == 'title'%}
+                        <h1>{{value}}</h1>
+                    {%endif%}
+                    {%if key == 'img_href'%}
+                        <img src="{{value}}" alt ="Логотип">
+                    {%endif%}
+                    {%if key == 'data'%}
+                        <p>Опубликовано - {{value}}</p>
+                    {%endif%}
+                    {%if key == 'summary'%}
+                        <p>{{value}}</p>
+                    {%endif%}
+                    {%if key == 'link'%}
+                        <a href="{{value}}"><li>{{value}}</li></a>
+                    {%endif%}
+
+                {%endfor%}
+            {%endfor%}
+        </div>

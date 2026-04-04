@@ -1,0 +1,70 @@
+body {
+    background: #7D7F7D
+}
+
+.main {
+    height: 100vh;
+    overflow: auto;
+    padding: 0 40px;
+}
+
+aside {
+float: left;
+background: #181818;
+width: 20%;
+padding 2.5;
+height: 100vh;
+color: #fff;
+border-right: 5px solid #4d4d4d;
+}
+
+
+aside img{
+width: 80px;
+float: left;
+}
+
+aside .logo{
+font-size: 80px;
+margin-left: 10px;
+font-weight: bold;
+}
+
+aside h3{
+magrin-top: 50px;
+font-size: 30px;
+}
+
+aside ul{list-style: none}
+
+aside ul li {
+color: #fff;
+display: block;
+margin-top: 20px;
+transition: transform .6s ease;
+margin-left: 30px;
+}
+
+aside ul li:hover{
+color: #eb5959;
+text_decoration: none;
+transform: scale(1.10);
+}
+
+main .features{
+color: #fff;
+margin-top: 100px;
+text-align: center;
+}
+
+main .features h1 {font-size: 50px;}
+main .features p {max-width: 400px; margin: 20px auto;}
+
+
+.alert-warning{
+float: left;
+clear: both;
+width: 450px;
+margin: 20px 34%;
+text-align: left;
+}

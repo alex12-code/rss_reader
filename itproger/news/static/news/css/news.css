@@ -1,0 +1,4 @@
+news .news_views{
+overflow: auto;
+display: block;
+}

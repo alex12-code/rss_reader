@@ -1,0 +1,43 @@
+```gitignore
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtualenv
+venv/
+.venv/
+env/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+/static_root/
+
+# Локальные данные приложения (кэш RSS, выгрузки)
+data.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Env / секреты
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+```

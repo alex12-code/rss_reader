@@ -1,0 +1,15 @@
+<{% extends 'main/layout.html' %}
+
+{% block title %}Новости на сайте{% endblock %}
+
+
+{% block content %}
+    <div class="features">
+        <h1>Вход в аккаунт </h1>
+            <form method="POST">
+                {% csrf_token %}
+                {{form.as_p}}
+                <button type="submit">Вход</button>
+            </form>
+    </div>
+{% endblock %}
