@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from .models import *
 from .forms import *
-from .logica import *
+from .logic import *
 import json
 
 import logging
