@@ -1,15 +1,18 @@
+from django.contrib.auth.models import User
 from django.db import models
+
 
 # Create your models here.
 class Articles(models.Model):
     title = models.CharField("название статьи", max_length=250)
-    anons = models.CharField('анонс', max_length=250)
-    full_text = models.TextField('Статья')
-    date = models.DateTimeField('Дата публикации')
+    img = models.ImageField(upload_to="img")
+    full_text = models.TextField("Статья")
+    link = models.CharField("ссылка на статью", max_length=250)
+    date = models.DateTimeField("Дата публикации")
+    user_id = models.ForeignKey(User, on_delete=models.PROTECT)
 
     def __str__(self):
-        return f' Носвость: {self.title}'
-
+        return f" Носвость: {self.title}"
 
     class Meta:
         verbose_name = "Новость"
@@ -18,3 +21,4 @@ class Articles(models.Model):
 
 class MyFiles(models.Model):
     file = models.FileField(upload_to="uploads_model")
+    user_id = models.ForeignKey(User, on_delete=models.PROTECT)

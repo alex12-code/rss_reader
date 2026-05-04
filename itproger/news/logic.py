@@ -1,39 +1,51 @@
-import requests
+import os
+
 import feedparser
-import json
 from dateparser import parse
 import pdfkit
-from tkinter import *
-from tkinter import filedialog
+from django.contrib.auth.models import User
 
+from .models import Articles, MyFiles
+from django.conf import settings
 
 conf = pdfkit.configuration(wkhtmltopdf="C:\\Program Files\\wkhtmltopdf\\bin\\wkhtmltopdf.exe")
 
 
-
-
 # "https://eadaily.com/ru/rss/index.xml" - всё норм работает
-#	https://tvzvezda.ru/export/rss.xml
+# https://tvzvezda.ru/export/rss.xml
 
-def parsing(link:str, limit: int) ->list[dict]:
+
+def parsing(link: str, limit: int, user_id=None):
+    article = Articles.objects.all()
+    user = User.objects.get(id=user_id)
     data = feedparser.parse(link)
-    news_list=[]
-    for element in range(limit):
-        news={}
-        news['title'] = data.entries[element].title
-        for el in feedparser.parse(data.entries[element].link).feed.links:
-            if el.get('rel') == 'image_src':
-                news['img_href'] = el.get('href')
-        news['summary'] = data.entries[element].summary
-        news['link'] = data.entries[element].link
-        data_published = parse(data.entries[element].published)
-        news['data'] = data_published.strftime("%d.%m.%Y %H:%M")
-        news_list.append(news)
-    with open("data.json", "w") as f:
-        json.dump(news_list, fp=f, indent=4)
-    save_file()
-    return news_list
+    news_list = []
+    Articles.objects.filter(user_id=user).delete()# пока хз как без этого, потом поравлю нормально
 
+    if len(data.entries) < limit:# проверка чтоб новостей не было меньше чем заданный лимит
+        limit = len(data.entries)
+
+    for element in range(limit):# парсим полученную страницу по колхозному и сохраням в бд
+        news = {}
+        news["title"] = data.entries[element].title
+        for el in feedparser.parse(data.entries[element].link).feed.links:
+            if el.get("rel") == "image_src":
+                news["img_href"] = el.get("href")
+        news["summary"] = data.entries[element].summary
+        news["link"] = data.entries[element].link
+        data_published = parse(data.entries[element].published)
+        news["data"] = data_published.strftime("%d.%m.%Y %H:%M")
+        news_list.append(news)
+        #        article.user_id = User.username
+        article = Articles(
+            title=news["title"],
+            full_text=news["summary"],
+            img=news["img_href"],
+            link=news["link"],
+            date=data_published,
+            user_id=user,
+        )
+        article.save()
 
 
 def max_feed(link: str) -> int:
@@ -42,31 +54,15 @@ def max_feed(link: str) -> int:
     return max_len
 
 
-def data_sort(data:str) -> list[dict]:
-    if data == '1':
-        with open("data.json", "r") as f:
-            news = json.load(f)
-            news.reverse()
-    else:
-        with open("data.json", "r") as f:
-            news = json.load(f)
-    return news
+def save_file(user_id=None, url=None):# как то тож колхоз через эту библиотеку, но пока так
+    user = User.objects.get(id=user_id)
+    my_files = MyFiles.objects.all()
 
-def save_file():
-    file = pdfkit.from_url('http://127.0.0.1:8000/news/save_news', f"media/uploads_model/output.pdf", configuration=conf)
-    return file
-
-
-def user_save_file():
-
-    file = filedialog.asksaveasfile(initialfile='output.pdf',
-                                    filetypes=[("Pdf file", ".pdf"),
-                                               ("F2b file" , ".f2b"),
-                                               ("Html file", ".html"),
-                                               ("All files", ".*")
-    ])
-
-def handle_uploaded_file(f):
-    with open(f"uploads/{f.name}", "wb+") as destination:
-        for chunk in f.chunks():
-            destination.write(chunk)
+    file = pdfkit.from_url(
+        f"{url}",#теперь запашет на любом хосте
+        f"media/uploads_model/output{user_id}.pdf",
+        configuration=conf,
+    )
+    MyFiles.objects.filter(user_id=user).delete()
+    my_files = MyFiles(file=f"uploads_model/output{user_id}.pdf", user_id=user)
+    my_files.save()# сохраняем в бд

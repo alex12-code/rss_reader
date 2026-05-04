@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('news', '0003_myfiles'),
+        ("news", "0003_myfiles"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='myfiles',
-            name='file',
-            field=models.FileField(upload_to='uploads_model'),
+            model_name="myfiles",
+            name="file",
+            field=models.FileField(upload_to="uploads_model"),
         ),
     ]

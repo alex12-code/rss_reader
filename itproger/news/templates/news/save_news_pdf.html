@@ -1,25 +1,13 @@
 
         <h1>Ваши новости</h1>
-    </div>
+    <div>
         <div class="center-content">
-            {% for el in news%}
-                {%for key,value in el.items%}
-                    {%if key == 'title'%}
-                        <h1>{{value}}</h1>
-                    {%endif%}
-                    {%if key == 'img_href'%}
-                        <img src="{{value}}" alt ="Логотип">
-                    {%endif%}
-                    {%if key == 'data'%}
-                        <p>Опубликовано - {{value}}</p>
-                    {%endif%}
-                    {%if key == 'summary'%}
-                        <p>{{value}}</p>
-                    {%endif%}
-                    {%if key == 'link'%}
-                        <a href="{{value}}"><li>{{value}}</li></a>
-                    {%endif%}
-
-                {%endfor%}
+            {% for el in user_article%}
+                    <h1>{{el.title}}</h1>
+                    <img src="{{el.img}}" alt ="Логотип">
+                    <p>Опубликовано - {{el.date}}</p>
+                    <p>{{el.full_text}}</p>
+                    <a href="{{el.link}}"><li>{{el.link}}</li></a>
             {%endfor%}
         </div>
+    </div>

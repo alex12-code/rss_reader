@@ -1,65 +1,49 @@
-from django.shortcuts import render, redirect
-from .models import *
-from .forms import *
-from .logic import *
-import json
+from django.contrib.auth.models import User
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 
-import logging
+from .models import MyFiles, Articles
+from .forms import UserForm
+from .logic import max_feed, parsing, save_file
 
 
 # Create your views here.
 def news_home(request):
-    data = ''
+    data = ""
     news = {}
     form = UserForm(request.POST or None)
-    fp = MyFiles.objects.all()
     if form.is_valid():
         data = form.cleaned_data.get("data")
-        if request.POST['limit'] == '' or int(request.POST['limit']) > max_feed(data):
+        if request.POST["limit"] == "" or int(request.POST["limit"]) > max_feed(data):
             limit = max_feed(data)
         else:
-            limit = int(request.POST['limit'])
-        news = parsing(data, limit)
+            limit = int(request.POST["limit"])
+        news = parsing(data, limit, request.user.id)
 
-        with open("data.json", "w") as f:
-            json.dump(news, fp=f, indent=4)
-            fp = MyFiles.objects.all().delete()
-            fp = MyFiles(file='uploads_model/output.pdf')
-            fp.save()
-        return redirect('your_news')
+        path_to_view = reverse('save_news',args=[request.user.id])
+        full_url = request.build_absolute_uri(path_to_view) # получаем url страницы на которой сохраняем новости
 
-    context = {'form': form, 'data': data,
-               'news': news
-               }
+        save_file(request.user.id,full_url)
 
-    return render(request, 'news/news_home.html', context)
+        return redirect("your_news", request.user.id)
+
+    context = {"form": form, "data": data, "news": news}
+    return render(request, "news/news_home.html", context)
 
 
-def your_news(request):
-    all_files = MyFiles.objects.all()
-    data = ''
-    form = DataSelectForm(request.POST or None)
+def your_news(request, user_id):# просто вывод ваших новостей
+    user = get_object_or_404(User, id=user_id)
+    user_article = Articles.objects.filter(user_id=user)
+    user_file = MyFiles.objects.filter(user_id=user)
 
-    if form.is_valid():
-        data = request.POST['data_select']
-
-    news = data_sort(data)
+    context = {"user_article": user_article, "user_file": user_file, "user": user}
+    return render(request, "news/your_news.html", context)
 
 
+def save_news(request, user_id):# короче такая же страница как и ваши нвоости, только без левой панели, чтоб по кайфу в пдф было сохранять, хотел течез json делать но забил хуй если честно
+    user = get_object_or_404(User, id=user_id)
+    user_article = Articles.objects.filter(user_id=user)
+    user_file = MyFiles.objects.filter(user_id=user)
 
-    context = {'news': news, 'data': data,
-               'form': form,'all_files':all_files,
-               }
-
-    return render(request, 'news/your_news.html', context)
-
-
-def save_news(request):
-    with open("data.json", "r") as f:
-        news = json.load(f)
-    context = {
-               'news': news
-               }
-    return render(request, 'news/save_news_pdf.html',context)
-
-
+    context = {"user_article": user_article, "user_file": user_file, "user": user}
+    return render(request, "news/save_news_pdf.html", context)
